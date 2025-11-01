@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لوحة الإدارة — نشر المجلات</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Small admin-specific tweaks */
+    .admin-container{max-width:900px;margin:2rem auto;padding:1.5rem;background:var(--card);border-radius:12px;box-shadow:var(--shadow-sm)}
+    label{display:block;margin:0.6rem 0 0.25rem;font-weight:600;color:var(--text)}
+    .message {padding: 1rem;margin: 1rem 0;border-radius: 8px;}
+    .success {background: #dcfce7;color: #166534;border: 1px solid #bbf7d0;}
+    .error {background: #fee2e2;color: #991b1b;border: 1px solid #fecaca;}
+    input[type="text"], input[type="email"], textarea, select{width:100%;padding:0.6rem;border:1px solid #e6e9ee;border-radius:8px;font-size:1rem}
+    textarea{min-height:120px}
+    .row{display:flex;gap:1rem}
+    .col{flex:1}
+    .inline{display:inline-block}
+    .btn{display:inline-block;padding:0.6rem 1rem;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+    .btn.primary{background:var(--accent);color:#fff}
+    .btn.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+    .btn.accent{background:var(--accent-dark);color:#fff}
+    .input-group{margin:1rem 0}
+    .input-group label{display:block;margin-bottom:0.5rem;font-weight:600}
+    .input-group input{width:100%;padding:0.6rem;border:1px solid #e6e9ee;border-radius:8px;font-size:1rem}
+    .preview-card{margin-top:1rem;padding:1rem;border-radius:10px;background:#f9fafb;border:1px solid #eef2f7}
+    .preview-row{display:flex;gap:1rem;align-items:center}
+    .preview-row img{width:84px;height:84px;object-fit:cover;border-radius:8px}
+    .small-note{color:var(--muted);font-size:0.95rem}
+    .actions{margin-top:1rem;display:flex;gap:0.75rem;flex-wrap:wrap}
+    pre.json-out{max-height:240px;overflow:auto;background:#0b1220;color:#dbeafe;padding:1rem;border-radius:8px}
+    .message{padding:1rem;margin:1rem 0;border-radius:8px;display:none}
+    .message.success{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+    .message.error{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+  </style>
+  <script>
+    /* Styles for the management list */
+    .manage-list { margin-top: 2rem; border-top: 1px solid #e5e7eb; padding-top: 2rem; }
+    .manage-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-radius: 8px; }
+    .manage-item:nth-child(odd) { background: #f9fafb; }
+    .manage-item-title { font-weight: 600; }
+    .btn-delete {
+      background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;
+      padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer;
+      font-weight: 500; transition: all .2s;
+    }
+  </style>
+  <script src="static/js/journal-manager.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-top">
+      <div class="brand">
+        <div class="logo">هـ</div>
+        <div>
+          <h1>مجلة هشام</h1>
+          <div class="subtitle">لوحة الإدارة</div>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <a href="index.html">الرئيسية</a>
+        <a href="journals-list.html">قائمة المجلات</a>
+        <a href="admin.html" class="active">لوحة الإدارة</a>
+        <button onclick="logout()" class="btn ghost" style="margin-right: 1rem;">تسجيل الخروج</button>
+      </nav>
+      <div class="brand">
+        <div class="logo">هـ</div>
+        <div>
+          <h1>لوحة الإدارة</h1>
+          <div class="subtitle">أداة مساعدة لإنشاء بيانات المجلات وتجربة البطاقات</div>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <a href="index.html">الرئيسية</a>
+        <a href="journals-list.html">قائمة المجلات</a>
+        <a href="admin.html" class="active">لوحة الإدارة</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="admin-container">
+      <h2>إنشاء / تحرير مجلة جديدة</h2>
+      <p class="small-note">املأ الحقول أدناه ثم اضغط "معاينة" لمشاهدة بطاقة المجلة، أو "تصدير JSON" لتحميل ملف يمكنك استخدامه لاحقاً.</p>
+
+      <form id="adminForm" onsubmit="return false;">
+        <label>معرف المجلة (ID)</label>
+        <input type="text" id="id" placeholder="معرف فريد باللغة الإنجليزية، مثل: psych-studies" />
+
+        <label>عنوان المجلة (عربي)</label>
+        <input type="text" id="title_ar" placeholder="مثلاً: دراسات نفسية وتربوية" />
+
+        <label>عنوان المجلة (إنجليزي - اختياري)</label>
+        <input type="text" id="title_en" placeholder="e.g. Psychological & Educational Studies" />
+
+        <div class="row">
+          <div class="col">
+            <label>الكلية / المؤسسة</label>
+            <input type="text" id="faculty" placeholder="مثلاً: Université Kasdi Merbah - Ouargla" />
+          </div>
+          <div class="col">
+            <label>E-ISSN / ISSN</label>
+            <input type="text" id="issn" placeholder="مثلاً: 2588-2538" />
+          </div>
+        </div>
+
+        <label>وصف مختصر</label>
+        <textarea id="description" placeholder="وصف موجز للمجلة"></textarea>
+
+        <div class="row" style="align-items:center;margin-top:0.5rem">
+          <div class="col">
+            <label>رابط خارجي (مثل صفحة ASJP أو الموقع الرسمي)</label>
+            <input type="text" id="external" placeholder="https://..." />
+          </div>
+          <div style="width:180px">
+            <label>شعار المجلة (صورة)</label>
+            <input type="file" id="logoInput" accept="image/*" />
+            <div class="small-note">ستُضمّن الصورة بصيغة Base64 في JSON للتجربة المحلية.</div>
+          </div>
+        </div>
+
+      <div class="input-group" style="margin-top: 1rem;">
+        <label for="emailTo">البريد الإلكتروني للمستلم</label>
+        <input type="email" id="emailTo" placeholder="example@domain.com" />
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="previewBtn">معاينة</button>
+        <button class="btn ghost" id="exportBtn">تصدير كملف JSON</button>
+        <button class="btn" id="clearBtn">مسح الحقول</button>
+        <button class="btn primary" id="saveBtn">حفظ في قاعدة البيانات</button>
+        <button class="btn accent" id="emailBtn">إرسال بالبريد</button>
+      </div>
+      
+      <div class="help-text" style="margin-top: 1rem; color: var(--muted);">
+        <p><strong>كيفية الحفظ باستخدام JSON:</strong></p>
+        <ol>
+          <li>املأ بيانات المجلة في النموذج</li>
+          <li>انقر على زر "حفظ في journals.json" لتحميل ملف JSON محدث</li>
+          <li>انسخ محتوى الملف المحمل إلى data/journals.json</li>
+        </ol>
+      </div>
+
+      <div id="message" class="message" style="display: none;"></div>
+
+      </form>      <div id="preview" class="preview-card" style="display:none">
+        <h3>معاينة البطاقة</h3>
+        <div class="preview-row">
+          <img id="previewLogo" src="" alt="شعار" style="display:none" />
+          <div>
+            <div id="previewTitle" style="font-weight:700;color:var(--accent)"></div>
+            <div id="previewFaculty" class="small-note"></div>
+            <div id="previewIssn" class="small-note"></div>
+            <div id="previewDesc" style="margin-top:0.5rem;color:var(--muted)"></div>
+            <div id="previewExternal" style="margin-top:0.5rem"></div>
+          </div>
+        </div>
+        <h4 style="margin-top:1rem">JSON الناتج</h4>
+        <pre id="jsonOut" class="json-out" style="display:none"></pre>
+      </div>
+
+      <!-- Section for managing existing journals -->
+      <div class="manage-list">
+        <h2>إدارة المجلات الحالية</h2>
+        <div id="journalsManagementList">
+          <!-- Journal list will be loaded here -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="copyright">حقوق النشر © ٢٠٢٥ هشام. جميع الحقوق محفوظة.</p>
+    </div>
+  </footer>
+
+  <script src="static/js/admin.js"></script>
+  <script>
+    // تهيئة النموذج والأزرار
+    const form = document.getElementById('adminForm');
+    const previewBtn = document.getElementById('previewBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const preview = document.getElementById('preview');
+    const previewLogo = document.getElementById('previewLogo');
+    const previewTitle = document.getElementById('previewTitle');
+    const previewFaculty = document.getElementById('previewFaculty');
+    const previewIssn = document.getElementById('previewIssn');
+    const previewDesc = document.getElementById('previewDesc');
+    const previewExternal = document.getElementById('previewExternal');
+    const jsonOut = document.getElementById('jsonOut');
+    const logoInput = document.getElementById('logoInput');
+    const messageDiv = document.getElementById('message');
+
+    let logoData = null;
+
+    logoInput.addEventListener('change', e => {
+      const f = e.target.files[0];
+      if (!f) { logoData = null; previewLogo.style.display='none'; return }
+      const reader = new FileReader();
+      reader.onload = () => {
+        logoData = reader.result; // base64 data URL
+        previewLogo.src = logoData;
+        previewLogo.style.display = 'block';
+      };
+      reader.readAsDataURL(f);
+    });
+
+    function collectData(){
+      return {
+        id: document.getElementById('id').value.trim(),
+        title_ar: document.getElementById('title_ar').value.trim(),
+        title_en: document.getElementById('title_en').value.trim(),
+        faculty: document.getElementById('faculty').value.trim(),
+        issn: document.getElementById('issn').value.trim(),
+        description: document.getElementById('description').value.trim(),
+        external_link: document.getElementById('external').value.trim(),
+        logo: logoData // may be null
+      };
+    }
+    
+    function showMessage(text, type = 'success') {
+      messageDiv.textContent = text;
+      messageDiv.className = `message ${type}`;
+      messageDiv.style.display = 'block';
+      // إخفاء الرسالة بعد 5 ثوانٍ
+      setTimeout(() => {
+        messageDiv.style.display = 'none';
+      }, 5000);
+    }
+
+    function showPreview(data){
+      previewTitle.textContent = data.title_ar || data.title_en || '—';
+      previewFaculty.textContent = data.faculty || '';
+      previewIssn.textContent = data.issn ? ('ISSN: ' + data.issn) : '';
+      previewDesc.textContent = data.description || '';
+      if (data.external_link){
+        previewExternal.innerHTML = '<a href="'+escapeHtml(data.external_link)+'" target="_blank">رابط خارجي</a>';
+      } else previewExternal.innerHTML = '';
+      if (data.logo){ previewLogo.src = data.logo; previewLogo.style.display='block'; } else previewLogo.style.display='none';
+      jsonOut.style.display='block';
+      jsonOut.textContent = JSON.stringify(data, null, 2);
+      preview.style.display = 'block';
+    }
+
+    function escapeHtml(str){ return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+    previewBtn.addEventListener('click', () => {
+      const data = collectData();
+      showPreview(data);
+    });
+
+    exportBtn.addEventListener('click', () => {
+      const data = collectData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const name = (data.title_ar || 'journal').replace(/\s+/g,'_');
+      a.href = url;
+      a.download = name + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    clearBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      ['id', 'title_ar','title_en','faculty','issn','description','external'].forEach(id=>document.getElementById(id).value='');
+      logoInput.value = '';
+      logoData = null;
+      preview.style.display='none';
+      jsonOut.style.display='none';
+      messageDiv.style.display = 'none';
+    });
+
+    // Re-implementing the save button functionality to save to the database
+    saveBtn.addEventListener('click', async () => {
+      const data = collectData();
+      
+      // Validate that ID and title exist
+      if (!data.id || !data.title_ar) {
+        showMessage('معرف المجلة والعنوان العربي حقول إلزامية للحفظ.', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch('http://localhost:3000/api/journals', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        const result = await response.json();
+        showMessage(result.message, response.ok ? 'success' : 'error');
+
+      } catch (error) {
+        showMessage('فشل الاتصال بالخادم. تأكد من أن الخادم يعمل.', 'error');
+        console.error('Error saving journal:', error);
+      }
+    });
+
+    // --- Journals Management (Load and Delete) ---
+    const journalsListContainer = document.getElementById('journalsManagementList');
+
+    async function loadAndDisplayJournals() {
+      try {
+        const res = await fetch('http://localhost:3000/api/journals');
+        if (!res.ok) throw new Error('Failed to fetch journals');
+        const journals = await res.json();
+
+        if (journals.length === 0) {
+          journalsListContainer.innerHTML = '<p class="small-note">لا توجد مجلات لعرضها.</p>';
+          return;
+        }
+
+        journalsListContainer.innerHTML = journals.map(j => `
+          <div class="manage-item" id="manage-item-${escapeHtml(j.id)}">
+            <span class="manage-item-title">${escapeHtml(j.title_ar)} (ID: ${escapeHtml(j.id)})</span>
+            <button class="btn-delete" data-id="${escapeHtml(j.id)}">حذف</button>
+          </div>
+        `).join('');
+      } catch (error) {
+        journalsListContainer.innerHTML = `<p class="small-note error">${error.message}</p>`;
+      }
+    }
+
+    journalsListContainer.addEventListener('click', async (e) => {
+      if (e.target.classList.contains('btn-delete')) {
+        const journalId = e.target.dataset.id;
+        if (confirm(`هل أنت متأكد من رغبتك في حذف المجلة (ID: ${journalId})؟ لا يمكن التراجع عن هذا الإجراء.`)) {
+          try {
+            const response = await fetch(`http://localhost:3000/api/journals/${journalId}`, {
+              method: 'DELETE'
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.message);
+            
+            // Remove the item from the list
+            const itemToRemove = document.getElementById(`manage-item-${journalId}`);
+            if (itemToRemove) itemToRemove.remove();
+            
+            showMessage('تم حذف المجلة بنجاح.');
+          } catch (err) {
+            showMessage(`فشل حذف المجلة: ${err.message}`, 'error');
+          }
+        }
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadAndDisplayJournals);
+  </script>
+</body>
+</html>

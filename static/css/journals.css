@@ -1,0 +1,75 @@
+/* تنسيقات عرض المجلات */
+.section-journals {
+    padding: 4rem 0;
+    background: var(--bg);
+}
+
+.journals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.journal-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.journal-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.journal-logo {
+    width: 84px;
+    height: 84px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.journal-info h3 {
+    margin: 0 0 0.5rem;
+    color: var(--accent);
+    font-size: 1.25rem;
+}
+
+.journal-title-en {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 0.25rem 0;
+}
+
+.journal-faculty {
+    font-weight: 600;
+    margin: 0.5rem 0;
+}
+
+.journal-issn {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0.25rem 0;
+}
+
+.journal-description {
+    color: var(--text);
+    margin: 1rem 0;
+    line-height: 1.5;
+}
+
+.journal-link {
+    display: inline-block;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    margin-top: 0.5rem;
+}
+
+.journal-link:hover {
+    color: var(--accent-dark);
+    text-decoration: underline;
+}

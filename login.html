@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تسجيل الدخول — مجلة هشام</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .login-container {
+      max-width: 400px;
+      margin: 4rem auto;
+      padding: 2rem;
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .login-title {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: var(--accent);
+    }
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+    .input-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .input-group input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    .error-message {
+      color: #dc2626;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .user-type {
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 1rem;
+    }
+    .user-type label {
+      flex: 1;
+      padding: 0.75rem;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .user-type input[type="radio"] {
+      display: none;
+    }
+    .user-type input[type="radio"]:checked + label {
+      background: var(--accent);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container site-top">
+      <div class="brand">
+        <div class="logo">هـ</div>
+        <div>
+          <h1>مجلة هشام</h1>
+          <div class="subtitle">تسجيل الدخول</div>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <a href="index.html">الرئيسية</a>
+        <a href="journals-list.html">قائمة المجلات</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="login-container">
+      <h2 class="login-title">تسجيل الدخول</h2>
+      
+      <form id="loginForm" onsubmit="return false;">
+        <div class="user-type">
+          <input type="radio" id="userType_user" name="userType" value="user" checked>
+          <label for="userType_user">مستخدم</label>
+          
+          <input type="radio" id="userType_admin" name="userType" value="admin">
+          <label for="userType_admin">مشرف</label>
+        </div>
+
+        <div class="input-group">
+          <label for="username">اسم المستخدم</label>
+          <input type="text" id="username" required>
+        </div>
+
+        <div class="input-group">
+          <label for="password">كلمة المرور</label>
+          <input type="password" id="password" required>
+          <div id="errorMessage" class="error-message"></div>
+        </div>
+
+        <button type="submit" class="btn primary" style="width: 100%">تسجيل الدخول</button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    // بيانات المستخدمين (في بيئة حقيقية، يجب أن تكون في قاعدة بيانات آمنة)
+    const users = {
+      admin: {
+        username: 'admin',
+        password: 'algerialow.40',
+        type: 'admin'
+      },
+      user: {
+        username: 'user',
+        password: 'algerialow.40',
+        type: 'user'
+      }
+    };
+
+    // التحقق من تسجيل الدخول
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const userType = document.querySelector('input[name="userType"]:checked').value;
+      const errorMessage = document.getElementById('errorMessage');
+      
+      // التحقق من صحة بيانات المستخدم
+      const user = users[username];
+      if (user && user.password === password && user.type === userType) {
+        // حفظ حالة تسجيل الدخول
+        sessionStorage.setItem('loggedInUser', JSON.stringify({
+          username,
+          type: userType,
+          timestamp: Date.now()
+        }));
+        
+        // توجيه المستخدم للصفحة المناسبة
+        if (userType === 'admin') {
+          window.location.href = 'admin.html';
+        } else {
+          window.location.href = 'index.html';
+        }
+      } else {
+        errorMessage.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+        errorMessage.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>
